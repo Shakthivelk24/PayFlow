@@ -6,6 +6,8 @@ import com.payflow.payflow_backend.dto.LoginRequest;
 import com.payflow.payflow_backend.dto.RegisterRequest;
 import com.payflow.payflow_backend.entity.Role;
 import com.payflow.payflow_backend.entity.User;
+import com.payflow.payflow_backend.exception.DuplicateResourceException;
+import com.payflow.payflow_backend.exception.InvalidCredentialsException;
 import com.payflow.payflow_backend.repository.UserRepository;
 import com.payflow.payflow_backend.security.JwtService;
 
@@ -51,7 +53,7 @@ public class AuthService {
         }
 
         if (userRepository.existsByEmail(email)) {
-            throw new IllegalArgumentException(
+            throw new DuplicateResourceException(
                     "Email is already registered"
             );
         }
@@ -61,8 +63,6 @@ public class AuthService {
         user.setFullName(request.getFullName().trim());
         user.setEmail(email);
         user.setPassword(passwordEncoder.encode(password));
-
-        // Public registration always creates a MERCHANT
         user.setRole(Role.MERCHANT);
 
         User savedUser = userRepository.save(user);
@@ -84,7 +84,7 @@ public class AuthService {
 
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() ->
-                        new IllegalArgumentException(
+                        new InvalidCredentialsException(
                                 "Invalid email or password"
                         )
                 );
@@ -93,7 +93,7 @@ public class AuthService {
                 request.getPassword(),
                 user.getPassword())) {
 
-            throw new IllegalArgumentException(
+            throw new InvalidCredentialsException(
                     "Invalid email or password"
             );
         }
